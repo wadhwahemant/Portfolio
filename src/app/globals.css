@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-host-grotesk), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #070707;
+  --color-charcoal: #161616;
+  --color-warm-white: #f5f3ee;
+  --color-pure-white: #ffffff;
+  --color-muted-grey: #888888;
+  --color-accent-orange: #f16b0d;
+  --color-accent-red: #e61416;
+}
+
+:root {
+  --bg-canvas: #070707;
+  --bg-surface: #161616;
+  --fg-primary: #ffffff;
+  --fg-warm: #f5f3ee;
+  --fg-muted: #888888;
+  --accent-orange: #f16b0d;
+  --accent-red: #e61416;
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-pill: cubic-bezier(0.785, 0.135, 0.15, 0.86);
+}
+
+html {
+  background-color: #070707;
+  color: #ffffff;
+  scroll-behavior: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: #070707;
+  color: #ffffff;
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: #f16b0d;
+  color: #070707;
+}
+
+/* Exact Elena Voss hero multi-radial + linear warm gradient */
+.elena-hero-bg {
+  background-color: #180d08;
+  background-image:
+    radial-gradient(65% 55% at 92% 6%, #f0640d 0%, transparent 65%),
+    radial-gradient(60% 55% at 4% 82%, #ec690f 0%, transparent 65%),
+    radial-gradient(75% 80% at 48% 42%, #b01205 0%, transparent 70%),
+    linear-gradient(
+      180deg,
+      #d8470a 0%,
+      #c0300a 28%,
+      #b01205 46%,
+      #7a1c08 68%,
+      #2a1108 88%,
+      #180d08 100%
+    );
+}
+
+/* Exact Elena Voss bottom-to-top hero mask reveal */
+@keyframes hero-bottom-up-reveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 44px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes portrait-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 56px, 0) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-hero-rise {
+  animation: hero-bottom-up-reveal 0.95s var(--ease-editorial) 0.55s both;
+}
+
+.animate-hero-rise-delay-1 {
+  animation: hero-bottom-up-reveal 0.95s var(--ease-editorial) 0.68s both;
+}
+
+.animate-hero-rise-delay-2 {
+  animation: hero-bottom-up-reveal 0.95s var(--ease-editorial) 0.8s both;
+}
+
+.animate-portrait-rise {
+  animation: portrait-rise 1.15s var(--ease-editorial) 0.5s both;
+}
+
+/* Exact Elena Voss signature orange-to-red gradient */
+.elena-gradient {
+  background-image: linear-gradient(to right, #f16b0d, #e61416);
+}
+
+/* Elena Voss footer upward warm radial glow */
+.elena-footer-glow {
+  background-color: #070707;
+  background-image:
+    radial-gradient(68% 54% at 50% 108%, rgba(241, 107, 13, 0.65) 0%, rgba(230, 20, 22, 0.36) 36%, rgba(42, 17, 8, 0.28) 62%, transparent 82%);
+}
+
+/* Subtle architectural grain */
+.editorial-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+/* Elena Voss Pill CTA expanding dot flood */
+.pill-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    color 0.45s var(--ease-pill),
+    border-color 0.45s var(--ease-pill),
+    transform 0.35s var(--ease-editorial);
+}
+
+.pill-cta .pill-flood {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  transform: scale(0);
+  transform-origin: center;
+  transition: transform 0.55s var(--ease-pill);
+  z-index: -1;
+}
+
+.pill-cta:hover .pill-flood,
+.pill-cta:focus-visible .pill-flood {
+  transform: scale(1.16);
+}
+
+/* Animated hairline underline */
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease-editorial);
+}
+
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Exact Elena Voss 2-column vertical infinite marquees (10s & 18s) */
+@keyframes marquee-scroll-y {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+.marquee-1 {
+  will-change: transform;
+  animation: marquee-scroll-y 10s linear infinite;
+}
+
+.marquee-2 {
+  will-change: transform;
+  animation: marquee-scroll-y 18s linear infinite;
+}
+
+/* Fallback 3D CSS cube stage */
+.css-cube-stage {
+  perspective: 900px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-1,
+  .marquee-2,
+  .animate-hero-rise,
+  .animate-hero-rise-delay-1,
+  .animate-hero-rise-delay-2,
+  .animate-portrait-rise {
+    animation: none;
+  }
+  .pill-cta,
+  .pill-cta .pill-flood,
+  .editorial-link::after {
+    transition: none;
+  }
+}

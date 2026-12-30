@@ -161,7 +161,7 @@ npm run start
 
 - **B.Tech — Computer Science & Engineering** | SRM University, Delhi-NCR, Sonepat.
 - **Class XII — CBSE** | Nishan Public School, Karnal (2024).
-- **Class X** | Saral Satya School, Barota, Karnal (2022).
+- **Class X** | Apollo International School, Karnal (2022).
 
 ## 🤝 Connect With Me
 

@@ -3,6 +3,7 @@ import { Geist_Mono, Host_Grotesk } from "next/font/google";
 import "./globals.css";
 import { SmoothScrollProvider } from "@/components/shared/SmoothScrollProvider";
 import { ContactModalProvider } from "@/components/shared/ContactModalContext";
+import { IntroSequenceProvider } from "@/components/shared/IntroSequenceContext";
 import { ContactModal } from "@/components/shared/ContactModal";
 import { PagePreloader } from "@/components/shared/PagePreloader";
 
@@ -54,15 +55,17 @@ export default function RootLayout({
     >
       <body className="font-sans bg-[#070707] text-white antialiased">
         <SmoothScrollProvider>
-          <ContactModalProvider>
-            <PagePreloader />
-            <div
-              aria-hidden="true"
-              className="editorial-grain pointer-events-none fixed inset-0 z-30 opacity-[0.035]"
-            />
-            {children}
-            <ContactModal />
-          </ContactModalProvider>
+          <IntroSequenceProvider>
+            <ContactModalProvider>
+              <PagePreloader />
+              <div
+                aria-hidden="true"
+                className="editorial-grain pointer-events-none fixed inset-0 z-30 opacity-[0.035]"
+              />
+              {children}
+              <ContactModal />
+            </ContactModalProvider>
+          </IntroSequenceProvider>
         </SmoothScrollProvider>
       </body>
     </html>

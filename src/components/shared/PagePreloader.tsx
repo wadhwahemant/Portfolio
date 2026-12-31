@@ -2,24 +2,38 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useIntroSequence } from "./IntroSequenceContext";
 
 /**
- * Editorial Hemant Wadhwa loading curtain (`HEMANTWADHWA` + `2027`)
- * that wipes cleanly upward before the hero portrait and typography reveal.
+ * Editorial Hemant Wadhwa loading curtain (`HEMANTWADHWA` + `2027`).
+ * Signals `triggerHeroReveal()` right as the upward curtain wipe begins so the
+ * hero portrait and typography animate in clean sequence in full view.
  */
 export function PagePreloader() {
   const prefersReducedMotion = useReducedMotion();
   const [visible, setVisible] = useState(true);
+  const { triggerHeroReveal } = useIntroSequence();
 
   useEffect(() => {
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion) {
+      triggerHeroReveal();
+      return;
+    }
 
-    const timer = window.setTimeout(() => {
+    const hideTimer = window.setTimeout(() => {
       setVisible(false);
     }, 760);
 
-    return () => window.clearTimeout(timer);
-  }, [prefersReducedMotion]);
+    // Trigger hero portrait bottom-to-top entrance smoothly as curtain begins lifting
+    const revealTimer = window.setTimeout(() => {
+      triggerHeroReveal();
+    }, 940);
+
+    return () => {
+      window.clearTimeout(hideTimer);
+      window.clearTimeout(revealTimer);
+    };
+  }, [prefersReducedMotion, triggerHeroReveal]);
 
   if (prefersReducedMotion) return null;
 

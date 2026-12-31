@@ -75,7 +75,7 @@ body {
 @keyframes elena-rise-up {
   0% {
     opacity: 0;
-    transform: translate3d(0, 56px, 0);
+    transform: translate3d(0, 64px, 0);
   }
   100% {
     opacity: 1;
@@ -86,7 +86,7 @@ body {
 @keyframes elena-portrait-rise {
   0% {
     opacity: 0;
-    transform: translate3d(0, 72px, 0) scale(1.05);
+    transform: translate3d(0, 96px, 0) scale(1.04);
   }
   100% {
     opacity: 1;
@@ -94,24 +94,25 @@ body {
   }
 }
 
+/* Sequence right after preloader exits: 1) Portrait rises bottom-to-top, 2) Text rises bottom-to-top */
 .animate-hero-panel-in {
-  animation: elena-mask-sweep 0.95s var(--ease-editorial) both;
-}
-
-.animate-hero-rise {
-  animation: elena-rise-up 1s var(--ease-editorial) 0.15s both;
-}
-
-.animate-hero-rise-delay-1 {
-  animation: elena-rise-up 1s var(--ease-editorial) 0.28s both;
-}
-
-.animate-hero-rise-delay-2 {
-  animation: elena-rise-up 1s var(--ease-editorial) 0.4s both;
+  animation: elena-mask-sweep 0.85s var(--ease-editorial) 0.52s both;
 }
 
 .animate-portrait-rise {
-  animation: elena-portrait-rise 1.15s var(--ease-editorial) 0.18s both;
+  animation: elena-portrait-rise 1.05s var(--ease-editorial) 0.78s both;
+}
+
+.animate-hero-rise {
+  animation: elena-rise-up 0.95s var(--ease-editorial) 1.08s both;
+}
+
+.animate-hero-rise-delay-1 {
+  animation: elena-rise-up 0.95s var(--ease-editorial) 1.2s both;
+}
+
+.animate-hero-rise-delay-2 {
+  animation: elena-rise-up 0.95s var(--ease-editorial) 1.32s both;
 }
 
 /* Exact Elena Voss signature orange-to-red gradient */

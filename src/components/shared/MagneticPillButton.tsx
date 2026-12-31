@@ -58,7 +58,7 @@ export function MagneticPillButton({
       : "bg-transparent text-[#FFFFFF] border border-white/25 hover:text-[#111111] hover:border-[#FFFFFF]";
 
   const floodColor =
-    variant === "light" ? "bg-[#070707]" : "bg-[#FFFFFF]";
+    variant === "light" ? "bg-[#070707]/80 backdrop-blur-md" : "bg-[#FFFFFF]/90 backdrop-blur-md";
 
   const dotColor =
     variant === "light"

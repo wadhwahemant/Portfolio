@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Check, Copy, Send, X } from "lucide-react";
+import { ArrowUpRight, Check, Copy, X } from "lucide-react";
 import { SITE_IDENTITY } from "@/data/portfolio";
 import { useContactModal } from "./ContactModalContext";
 
 /**
- * Full-screen glassmorphic Get in Touch modal mirroring Elena Voss's overlay form,
- * wired to Hemant's real contact email & social channels.
+ * Translucent glassmorphic Get in Touch modal modeled directly after
+ * Elena Voss (`01:42–01:50` in reference video): frosted clear glass over a light
+ * blurred backdrop so the warm glowing orange background illuminates the glass.
  */
 export function ContactModal() {
   const { isOpen, closeModal } = useContactModal();
@@ -31,11 +32,11 @@ export function ContactModal() {
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(SITE_IDENTITY.email);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
     } catch {
       // Ignore clipboard failures
     }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -70,7 +71,7 @@ export function ContactModal() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           onClick={closeModal}
-          className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-[#070707]/85 p-4 backdrop-blur-2xl sm:p-8"
+          className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-black/25 p-4 backdrop-blur-xl sm:p-8"
         >
           <motion.div
             initial={{ y: 24, opacity: 0, scale: 0.98 }}
@@ -78,14 +79,14 @@ export function ContactModal() {
             exit={{ y: 16, opacity: 0, scale: 0.98 }}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-5xl overflow-hidden rounded-[32px] border border-white/25 bg-[#121212]/90 p-7 backdrop-blur-2xl sm:p-12"
+            className="relative w-full max-w-5xl overflow-hidden rounded-[32px] border border-white/25 bg-white/[0.04] p-7 shadow-[0_32px_100px_rgba(0,0,0,0.55)] backdrop-blur-2xl sm:p-12"
           >
             {/* Elena Voss signature circular orange-red close button */}
             <button
               type="button"
               onClick={closeModal}
               aria-label="Close contact dialog"
-              className="elena-gradient absolute top-6 right-6 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-white transition-transform duration-300 hover:scale-105"
+              className="elena-gradient absolute top-6 right-6 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-white shadow-lg transition-transform duration-300 hover:scale-105"
             >
               <X size={20} />
             </button>
@@ -94,40 +95,37 @@ export function ContactModal() {
               {/* Left editorial column */}
               <div className="flex flex-col justify-between gap-8 lg:col-span-5">
                 <div>
-                  <p className="mb-3 font-mono text-xs tracking-[0.2em] text-[#F16B0D] uppercase">
-                    {SITE_IDENTITY.availability}
-                  </p>
                   <h2
                     id="contact-modal-title"
-                    className="text-4xl font-normal tracking-[-0.03em] text-white sm:text-5xl"
+                    className="text-4xl font-normal tracking-[-0.03em] text-white sm:text-6xl"
                   >
                     Get in Touch
                   </h2>
-                  <p className="mt-4 text-base leading-[1.6] text-white/70">
-                    Drop me a message — whether for internships, collaborations,
-                    or building something meaningful together.
+                  <p className="mt-4 text-base leading-[1.6] text-white/80">
+                    Drop me a message — open to internships, collaborations, and
+                    software engineering conversations.
                   </p>
                 </div>
 
-                <div className="space-y-4 border-t border-white/15 pt-6">
+                <div className="space-y-4 border-t border-white/20 pt-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <a
                       href={`mailto:${SITE_IDENTITY.email}`}
-                      className="text-sm font-medium text-white underline-offset-4 hover:underline sm:text-base"
+                      className="text-sm font-normal text-white underline-offset-4 hover:underline sm:text-base"
                     >
                       {SITE_IDENTITY.email}
                     </a>
                     <button
                       type="button"
                       onClick={handleCopy}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 px-3 py-1 text-xs text-white/80 transition-colors hover:border-white/50 hover:text-white"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-white/[0.06] px-3 py-1 text-xs text-white/85 backdrop-blur-md transition-colors hover:border-white/50 hover:text-white"
                     >
                       {copied ? <Check size={12} /> : <Copy size={12} />}
                       <span>{copied ? "Copied" : "Copy"}</span>
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-4 text-sm text-white/70">
+                  <div className="flex items-center gap-4 text-sm text-white/80">
                     <a
                       href={SITE_IDENTITY.githubUrl}
                       target="_blank"
@@ -148,32 +146,29 @@ export function ContactModal() {
                 </div>
               </div>
 
-              {/* Right pill-input form inspired by Elena Voss */}
+              {/* Right translucent pill-shaped glass inputs matching Elena Voss 01:44 */}
               <form
                 onSubmit={handleSubmit}
                 className="space-y-4 lg:col-span-7"
               >
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Your Name*"
-                    aria-label="Your Name"
-                    className="w-full rounded-full border border-white/20 bg-white/[0.04] px-5 py-3.5 text-sm text-white placeholder-white/45 outline-none transition-colors focus:border-[#F16B0D]"
-                  />
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Email Address*"
-                    aria-label="Email Address"
-                    className="w-full rounded-full border border-white/20 bg-white/[0.04] px-5 py-3.5 text-sm text-white placeholder-white/45 outline-none transition-colors focus:border-[#F16B0D]"
-                  />
-                </div>
-
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Your Name*"
+                  aria-label="Your Name"
+                  className="w-full rounded-full border border-white/20 bg-white/[0.08] px-6 py-4 text-sm text-white placeholder-white/50 backdrop-blur-md outline-none transition-colors focus:border-[#F16B0D] focus:bg-white/[0.12]"
+                />
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Email Address*"
+                  aria-label="Email Address"
+                  className="w-full rounded-full border border-white/20 bg-white/[0.08] px-6 py-4 text-sm text-white placeholder-white/50 backdrop-blur-md outline-none transition-colors focus:border-[#F16B0D] focus:bg-white/[0.12]"
+                />
                 <input
                   type="text"
                   required
@@ -181,29 +176,24 @@ export function ContactModal() {
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="Subject*"
                   aria-label="Subject"
-                  className="w-full rounded-full border border-white/20 bg-white/[0.04] px-5 py-3.5 text-sm text-white placeholder-white/45 outline-none transition-colors focus:border-[#F16B0D]"
+                  className="w-full rounded-full border border-white/20 bg-white/[0.08] px-6 py-4 text-sm text-white placeholder-white/50 backdrop-blur-md outline-none transition-colors focus:border-[#F16B0D] focus:bg-white/[0.12]"
                 />
-
-                <textarea
+                <input
+                  type="text"
                   required
-                  rows={4}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Your Message*"
                   aria-label="Your Message"
-                  className="w-full resize-none rounded-3xl border border-white/20 bg-white/[0.04] px-5 py-4 text-sm text-white placeholder-white/45 outline-none transition-colors focus:border-[#F16B0D]"
+                  className="w-full rounded-full border border-white/20 bg-white/[0.08] px-6 py-4 text-sm text-white placeholder-white/50 backdrop-blur-md outline-none transition-colors focus:border-[#F16B0D] focus:bg-white/[0.12]"
                 />
 
-                <div className="flex items-center justify-between pt-2">
-                  <p className="text-xs text-white/45">
-                    Opens your default mail client directly.
-                  </p>
+                <div className="flex justify-center pt-3 lg:justify-start">
                   <button
                     type="submit"
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-medium text-[#111111] transition-transform duration-300 hover:scale-[1.02]"
+                    className="inline-flex cursor-pointer items-center justify-center rounded-full bg-white px-12 py-3.5 text-sm font-normal text-[#111111] shadow-lg transition-transform duration-300 hover:scale-[1.03]"
                   >
                     <span>{submitted ? "Opening Mail..." : "Send"}</span>
-                    <Send size={14} />
                   </button>
                 </div>
               </form>

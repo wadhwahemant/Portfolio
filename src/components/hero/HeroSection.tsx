@@ -25,14 +25,18 @@ const MARQUEE_RIGHT = [
 ];
 
 /**
- * Exact Elena Voss Hero architecture:
- * - Bottom-to-top reveal directly on site load (no blocking curtain)
- * - Clean full-bleed transparent cutout portrait without boxed backdrops
- * - Smooth GSAP scroll zoom-out down to scale(0.45) revealing the bright 2-column vertical marquee
+ * Elena Voss Hero architecture:
+ * 1) Hemant Wadhwa preloader finishes
+ * 2) Portrait rises bottom-to-top, followed sequentially by text lines
+ * 3) Cursor movement smoothly shifts portrait, headline, and right content in layered depth parallax
+ * 4) Scrolling zooms out cleanly to scale(0.45) over the 2-column vertical marquee
  */
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const portraitParallaxRef = useRef<HTMLDivElement>(null);
+  const leftTextParallaxRef = useRef<HTMLDivElement>(null);
+  const rightParallaxRef = useRef<HTMLDivElement>(null);
   const { openModal } = useContactModal();
 
   useEffect(() => {
@@ -59,6 +63,64 @@ export function HeroSection() {
     }, sectionRef);
 
     return () => ctx.revert();
+  }, []);
+
+  // Multi-depth 60fps cursor parallax matching Elena Voss hero movement
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!panelRef.current) return;
+
+    const panel = panelRef.current;
+    const pX = portraitParallaxRef.current
+      ? gsap.quickTo(portraitParallaxRef.current, "x", { duration: 0.75, ease: "power3.out" })
+      : null;
+    const pY = portraitParallaxRef.current
+      ? gsap.quickTo(portraitParallaxRef.current, "y", { duration: 0.75, ease: "power3.out" })
+      : null;
+    const lX = leftTextParallaxRef.current
+      ? gsap.quickTo(leftTextParallaxRef.current, "x", { duration: 0.85, ease: "power3.out" })
+      : null;
+    const lY = leftTextParallaxRef.current
+      ? gsap.quickTo(leftTextParallaxRef.current, "y", { duration: 0.85, ease: "power3.out" })
+      : null;
+    const rX = rightParallaxRef.current
+      ? gsap.quickTo(rightParallaxRef.current, "x", { duration: 0.85, ease: "power3.out" })
+      : null;
+    const rY = rightParallaxRef.current
+      ? gsap.quickTo(rightParallaxRef.current, "y", { duration: 0.85, ease: "power3.out" })
+      : null;
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const rect = panel.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+
+      // Foreground portrait & text shift gently with depth separation
+      pX?.(nx * 28);
+      pY?.(ny * 14);
+      lX?.(nx * -14);
+      lY?.(ny * -8);
+      rX?.(nx * -18);
+      rY?.(ny * -10);
+    };
+
+    const handlePointerLeave = () => {
+      pX?.(0);
+      pY?.(0);
+      lX?.(0);
+      lY?.(0);
+      rX?.(0);
+      rY?.(0);
+    };
+
+    panel.addEventListener("pointermove", handlePointerMove);
+    panel.addEventListener("pointerleave", handlePointerLeave);
+    return () => {
+      panel.removeEventListener("pointermove", handlePointerMove);
+      panel.removeEventListener("pointerleave", handlePointerLeave);
+    };
   }, []);
 
   return (
@@ -112,17 +174,20 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Zoom-Out Hero Panel — mirrors Elena Voss's clean layout & bottom-to-top load */}
+        {/* Zoom-Out Hero Panel */}
         <div
           ref={panelRef}
           className="animate-hero-panel-in elena-hero-bg relative z-10 flex h-full w-full flex-col justify-end overflow-hidden px-6 pt-24 pb-8 shadow-[0_40px_120px_rgba(0,0,0,0.85)] will-change-transform md:px-[4vw] md:pt-28 md:pb-[3.5vw]"
         >
-          {/* Centered Transparent Cutout Portrait — zero separate backdrop colors */}
+          {/* Centered Transparent Cutout Portrait — rises bottom-to-top first + reacts to cursor */}
           <div
             aria-hidden="true"
             className="animate-portrait-rise pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center overflow-hidden"
           >
-            <div className="relative h-[54vh] w-[92vw] max-w-[780px] opacity-65 sm:h-[68vh] sm:opacity-80 lg:h-[94vh] lg:opacity-100">
+            <div
+              ref={portraitParallaxRef}
+              className="relative h-[54vh] w-[92vw] max-w-[780px] scale-[1.03] opacity-65 will-change-transform sm:h-[68vh] sm:opacity-80 lg:h-[94vh] lg:opacity-100"
+            >
               <Image
                 src="/images/hemant-portrait-cutout.png"
                 alt="Portrait of Hemant Wadhwa"
@@ -134,27 +199,33 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Subtle bottom fade only for text contrast */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 z-15 h-44 bg-gradient-to-t from-[#180d08]/80 via-[#180d08]/30 to-transparent"
           />
 
-          {/* Main Asymmetric Composition matching Elena Voss f_01 */}
+          {/* Main Asymmetric Composition */}
           <div className="relative z-20 flex h-full flex-col justify-end gap-8 lg:flex-row lg:items-end lg:justify-between">
-            {/* Left: Monumental Display Headline + Concise Coding Line + CTAs */}
-            <div className="w-full max-w-2xl lg:w-[46%]">
-              <h1 className="animate-hero-rise text-[clamp(2.65rem,6.5vw,6.3rem)] font-normal leading-[1.03] tracking-[-0.025em] text-white">
-                I Build Digital
-                <br />
-                Experiences
-                <br />
-                That Matter.
-              </h1>
+            {/* Left: Sequential Bottom-to-Top Text Reveal + Cursor Parallax */}
+            <div
+              ref={leftTextParallaxRef}
+              className="w-full max-w-2xl will-change-transform lg:w-[46%]"
+            >
+              <div className="overflow-hidden">
+                <h1 className="animate-hero-rise text-[clamp(2.65rem,6.5vw,6.3rem)] font-normal leading-[1.03] tracking-[-0.025em] text-white">
+                  I Build Digital
+                  <br />
+                  Experiences
+                  <br />
+                  That Matter.
+                </h1>
+              </div>
 
-              <p className="animate-hero-rise-delay-1 mt-5 max-w-md text-sm leading-[1.55] font-normal text-white/90 sm:text-base lg:text-[1.15vw]">
-                {SITE_IDENTITY.heroSupport}
-              </p>
+              <div className="overflow-hidden">
+                <p className="animate-hero-rise-delay-1 mt-5 max-w-md text-sm leading-[1.55] font-normal text-white/90 sm:text-base lg:text-[1.15vw]">
+                  {SITE_IDENTITY.heroSupport}
+                </p>
+              </div>
 
               <div className="animate-hero-rise-delay-2 mt-6 flex flex-wrap items-center gap-3.5">
                 <MagneticPillButton href="#work" variant="light">
@@ -172,8 +243,11 @@ export function HeroSection() {
               </div>
             </div>
 
-            {/* Right: Vertical spread coding/consistency mini-lines + floating 3D cubes */}
-            <div className="animate-hero-rise-delay-1 flex w-full flex-col items-start justify-between gap-4 lg:h-[76%] lg:w-[29%] lg:items-end lg:text-right">
+            {/* Right: Coding/Consistency Mini-Lines + 3D Cubes + Cursor Parallax */}
+            <div
+              ref={rightParallaxRef}
+              className="animate-hero-rise-delay-1 flex w-full flex-col items-start justify-between gap-4 will-change-transform lg:h-[76%] lg:w-[29%] lg:items-end lg:text-right"
+            >
               <div className="hidden space-y-1.5 whitespace-pre-line text-white/95 lg:block">
                 <p className="text-sm leading-[1.25] font-normal lg:text-[1.15vw]">
                   {SITE_IDENTITY.heroMiniTop}

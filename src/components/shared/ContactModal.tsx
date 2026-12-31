@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Check, Copy, X } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Loader2, X } from "lucide-react";
 import { SITE_IDENTITY } from "@/data/portfolio";
 import { useContactModal } from "./ContactModalContext";
 
 /**
- * Translucent glassmorphic Get in Touch modal modeled directly after
- * Elena Voss (`01:42–01:50` in reference video): frosted clear glass over a light
- * blurred backdrop so the warm glowing orange background illuminates the glass.
+ * Translucent glassmorphic Get in Touch modal wired to POST /api/contact
+ * with client/server validation, spam honeypot, and crisp status feedback.
  */
 export function ContactModal() {
   const { isOpen, closeModal } = useContactModal();
@@ -17,7 +16,9 @@ export function ContactModal() {
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [website, setWebsite] = useState(""); // Honeypot field
+  const [status, setStatus] = useState<"idle" | "submitting" | "sent" | "error">("idle");
+  const [feedback, setFeedback] = useState("");
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -39,24 +40,46 @@ export function ContactModal() {
     window.setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const mailSubject = encodeURIComponent(
-      subject.trim() || `Portfolio Inquiry from ${name.trim() || "Visitor"}`
-    );
-    const mailBody = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\n\n${message}`
-    );
-    window.location.href = `mailto:${SITE_IDENTITY.email}?subject=${mailSubject}&body=${mailBody}`;
-    setSubmitted(true);
-    window.setTimeout(() => {
-      setSubmitted(false);
+    setStatus("submitting");
+    setFeedback("");
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, subject, message, website }),
+      });
+
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        message?: string;
+      };
+
+      if (!res.ok || !data.ok) {
+        setStatus("error");
+        setFeedback(data.error || "Unable to send message right now.");
+        return;
+      }
+
+      setStatus("sent");
+      setFeedback(data.message || "Message received — thank you for reaching out.");
       setName("");
       setEmail("");
       setSubject("");
       setMessage("");
-      closeModal();
-    }, 1800);
+
+      window.setTimeout(() => {
+        setStatus("idle");
+        setFeedback("");
+        closeModal();
+      }, 2200);
+    } catch {
+      setStatus("error");
+      setFeedback("Network error occurred. You can also reach out via email directly.");
+    }
   };
 
   return (
@@ -81,7 +104,6 @@ export function ContactModal() {
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-5xl overflow-hidden rounded-[32px] border border-white/25 bg-white/[0.04] p-7 shadow-[0_32px_100px_rgba(0,0,0,0.55)] backdrop-blur-2xl sm:p-12"
           >
-            {/* Elena Voss signature circular orange-red close button */}
             <button
               type="button"
               onClick={closeModal}
@@ -146,54 +168,99 @@ export function ContactModal() {
                 </div>
               </div>
 
-              {/* Right translucent pill-shaped glass inputs matching Elena Voss 01:44 */}
+              {/* Right translucent pill-shaped glass inputs */}
               <form
                 onSubmit={handleSubmit}
                 className="space-y-4 lg:col-span-7"
               >
+                {/* Invisible honeypot trap */}
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  className="hidden"
+                  aria-hidden="true"
+                />
+
                 <input
                   type="text"
                   required
+                  minLength={2}
+                  maxLength={100}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your Name*"
                   aria-label="Your Name"
-                  className="w-full rounded-full border border-white/20 bg-white/[0.08] px-6 py-4 text-sm text-white placeholder-white/50 backdrop-blur-md outline-none transition-colors focus:border-[#F16B0D] focus:bg-white/[0.12]"
+                  disabled={status === "submitting"}
+                  className="w-full rounded-full border border-white/20 bg-white/[0.08] px-6 py-4 text-sm text-white placeholder-white/50 backdrop-blur-md outline-none transition-colors focus:border-[#F16B0D] focus:bg-white/[0.12] disabled:opacity-60"
                 />
                 <input
                   type="email"
                   required
+                  maxLength={160}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email Address*"
                   aria-label="Email Address"
-                  className="w-full rounded-full border border-white/20 bg-white/[0.08] px-6 py-4 text-sm text-white placeholder-white/50 backdrop-blur-md outline-none transition-colors focus:border-[#F16B0D] focus:bg-white/[0.12]"
+                  disabled={status === "submitting"}
+                  className="w-full rounded-full border border-white/20 bg-white/[0.08] px-6 py-4 text-sm text-white placeholder-white/50 backdrop-blur-md outline-none transition-colors focus:border-[#F16B0D] focus:bg-white/[0.12] disabled:opacity-60"
                 />
                 <input
                   type="text"
                   required
+                  minLength={2}
+                  maxLength={160}
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="Subject*"
                   aria-label="Subject"
-                  className="w-full rounded-full border border-white/20 bg-white/[0.08] px-6 py-4 text-sm text-white placeholder-white/50 backdrop-blur-md outline-none transition-colors focus:border-[#F16B0D] focus:bg-white/[0.12]"
+                  disabled={status === "submitting"}
+                  className="w-full rounded-full border border-white/20 bg-white/[0.08] px-6 py-4 text-sm text-white placeholder-white/50 backdrop-blur-md outline-none transition-colors focus:border-[#F16B0D] focus:bg-white/[0.12] disabled:opacity-60"
                 />
                 <input
                   type="text"
                   required
+                  minLength={8}
+                  maxLength={3000}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Your Message*"
                   aria-label="Your Message"
-                  className="w-full rounded-full border border-white/20 bg-white/[0.08] px-6 py-4 text-sm text-white placeholder-white/50 backdrop-blur-md outline-none transition-colors focus:border-[#F16B0D] focus:bg-white/[0.12]"
+                  disabled={status === "submitting"}
+                  className="w-full rounded-full border border-white/20 bg-white/[0.08] px-6 py-4 text-sm text-white placeholder-white/50 backdrop-blur-md outline-none transition-colors focus:border-[#F16B0D] focus:bg-white/[0.12] disabled:opacity-60"
                 />
 
-                <div className="flex justify-center pt-3 lg:justify-start">
+                {feedback && (
+                  <p
+                    role="status"
+                    className={`px-2 text-xs ${
+                      status === "error" ? "text-[#ff9c87]" : "text-white/90"
+                    }`}
+                  >
+                    {feedback}
+                  </p>
+                )}
+
+                <div className="flex justify-center pt-2 lg:justify-start">
                   <button
                     type="submit"
-                    className="inline-flex cursor-pointer items-center justify-center rounded-full bg-white px-12 py-3.5 text-sm font-normal text-[#111111] shadow-lg transition-transform duration-300 hover:scale-[1.03]"
+                    disabled={status === "submitting" || status === "sent"}
+                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-12 py-3.5 text-sm font-normal text-[#111111] shadow-lg transition-transform duration-300 hover:scale-[1.03] disabled:cursor-not-allowed disabled:opacity-75"
                   >
-                    <span>{submitted ? "Opening Mail..." : "Send"}</span>
+                    {status === "submitting" && (
+                      <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+                    )}
+                    {status === "sent" && <Check size={15} aria-hidden="true" />}
+                    <span>
+                      {status === "submitting"
+                        ? "Sending..."
+                        : status === "sent"
+                          ? "Sent"
+                          : "Send"}
+                    </span>
                   </button>
                 </div>
               </form>

@@ -9,9 +9,8 @@ import { MagneticPillButton } from "@/components/shared/MagneticPillButton";
 import { useContactModal } from "@/components/shared/ContactModalContext";
 
 /**
- * Minimalist Elena Voss–style fixed header:
- * left two-tone wordmark, unobtrusive nav links, right `• Get in Touch` pill CTA,
- * slides out on scroll down and returns with backdrop-blur on scroll up.
+ * Minimalist Elena Voss fixed header:
+ * hides smoothly upward as soon as you scroll down, slides back with backdrop blur when scrolling up.
  */
 export function Navbar() {
   const { scrollTo } = useSmoothScroll();
@@ -25,13 +24,13 @@ export function Navbar() {
   useEffect(() => {
     const handleScroll = () => {
       const currentY = window.scrollY;
-      setScrolled(currentY > 40);
+      setScrolled(currentY > 24);
 
-      if (currentY < 180) {
+      if (currentY < 160) {
         setActiveId("");
       }
 
-      if (currentY > 140 && currentY > lastYRef.current && !mobileOpen) {
+      if (currentY > 36 && currentY > lastYRef.current && !mobileOpen) {
         setHidden(true);
       } else {
         setHidden(false);
@@ -91,15 +90,15 @@ export function Navbar() {
           y: hidden ? -110 : 0,
           opacity: 1,
         }}
-        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-500 ${
           scrolled
-            ? "bg-[#070707]/65 backdrop-blur-lg"
+            ? "bg-[#070707]/60 backdrop-blur-lg"
             : "bg-transparent backdrop-blur-none"
         }`}
       >
-        <div className="mx-auto flex h-[86px] w-full items-center justify-between px-6 md:px-[4vw]">
-          {/* Elena Voss-style two-tone uppercase wordmark */}
+        <div className="mx-auto flex h-[84px] w-full items-center justify-between px-6 md:px-[4vw]">
+          {/* Two-tone wordmark matching Elena Voss */}
           <a
             href="#hero"
             onClick={(e) => {
@@ -118,7 +117,7 @@ export function Navbar() {
           {/* Unobtrusive navigation links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-8 md:flex"
+            className="hidden items-center gap-7 md:flex"
           >
             {NAV_ITEMS.map((item) => {
               const isActive = activeId === item.id;
@@ -127,10 +126,10 @@ export function Navbar() {
                   key={item.id}
                   href={item.href}
                   onClick={(e) => handleNavClick(e, item.href)}
-                  className={`editorial-link py-1 text-sm tracking-[-0.01em] transition-colors duration-300 ${
+                  className={`editorial-link py-1 text-xs tracking-[0.04em] uppercase transition-colors duration-300 ${
                     isActive
                       ? "text-white"
-                      : "text-white/65 hover:text-white"
+                      : "text-white/60 hover:text-white"
                   }`}
                 >
                   {item.label}

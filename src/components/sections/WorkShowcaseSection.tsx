@@ -2,45 +2,76 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
 import { PROJECTS } from "@/data/portfolio";
 import { MagneticPillButton } from "@/components/shared/MagneticPillButton";
+import { useSmoothScroll } from "@/components/shared/SmoothScrollProvider";
+
+gsap.registerPlugin(ScrollTrigger);
 
 /**
  * Curved-top burnt-orange-to-crimson Showcase mirroring Elena Voss's
- * "Award Winning Work" section with vertical timeline stepper and smooth
- * bottom-to-top viewport slide transitions between projects.
+ * "Award Winning Work" continuous bottom-to-top scrolling card stack.
  */
 export function WorkShowcaseSection() {
   const scrollTrackRef = useRef<HTMLDivElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const stackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [reamoraSlide, setReamoraSlide] = useState(0);
+  const { scrollTo } = useSmoothScroll();
 
   const activeProject = PROJECTS[activeIndex];
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (!scrollTrackRef.current || window.innerWidth < 1024) return;
-      const rect = scrollTrackRef.current.getBoundingClientRect();
-      const scrollable = Math.max(1, rect.height - window.innerHeight);
-      const progress = Math.max(0, Math.min(0.999, -rect.top / scrollable));
-      const nextIdx = Math.min(
-        PROJECTS.length - 1,
-        Math.floor(progress * PROJECTS.length)
-      );
-      setActiveIndex(nextIdx);
-    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.innerWidth < 1024) return;
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const ctx = gsap.context(() => {
+      const track = scrollTrackRef.current;
+      const stack = stackRef.current;
+      if (!track || !stack) return;
+
+      gsap.to(stack, {
+        yPercent: -((PROJECTS.length - 1) * 100),
+        ease: "none",
+        scrollTrigger: {
+          trigger: track,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.45,
+          onUpdate: (self) => {
+            const idx = Math.min(
+              PROJECTS.length - 1,
+              Math.round(self.progress * (PROJECTS.length - 1))
+            );
+            setActiveIndex(idx);
+          },
+        },
+      });
+    }, scrollTrackRef);
+
+    return () => ctx.revert();
   }, []);
+
+  const scrollToProject = (idx: number) => {
+    setActiveIndex(idx);
+    if (!scrollTrackRef.current) return;
+    const rect = scrollTrackRef.current.getBoundingClientRect();
+    const topAbs = window.scrollY + rect.top;
+    const scrollable = Math.max(1, scrollTrackRef.current.offsetHeight - window.innerHeight);
+    const targetY = topAbs + (idx / (PROJECTS.length - 1)) * scrollable;
+    scrollTo(targetY);
+  };
 
   return (
     <section
       id="work"
-      className="relative z-20 -mt-10 rounded-t-[40px] bg-gradient-to-r from-[#F16B0D] to-[#E61416] pt-20 pb-28 text-white md:-mt-16 md:rounded-t-[88px] md:pt-28 md:pb-36"
+      className="relative z-20 -mt-10 rounded-t-[40px] bg-gradient-to-r from-[#F16B0D] to-[#E61416] pt-20 pb-36 text-white md:-mt-16 md:rounded-t-[88px] md:pt-28 md:pb-44"
     >
-      {/* Centered 5.5vw Heading matching Elena Voss */}
+      {/* Centered 5.5vw Heading */}
       <div className="mx-auto max-w-[1440px] px-6 text-center md:px-[4vw]">
         <p className="mb-3 font-mono text-xs tracking-[0.22em] text-white/80 uppercase">
           02 / SELECTED WORK
@@ -50,16 +81,16 @@ export function WorkShowcaseSection() {
         </h2>
       </div>
 
-      {/* Desktop Sticky Asymmetric 2-Column Showcase */}
+      {/* Desktop Continuous Sticky Showcase matching Elena Voss 00:30–00:40 */}
       <div
         ref={scrollTrackRef}
-        className="relative mx-auto mt-12 hidden max-w-[1480px] px-[4vw] lg:block lg:h-[250vh]"
+        className="relative mx-auto mt-10 hidden max-w-[1480px] px-[4vw] lg:block lg:h-[290vh]"
       >
-        <div className="sticky top-0 flex h-screen items-center">
+        <div ref={stickyRef} className="sticky top-0 flex h-screen items-center">
           <div className="grid w-full grid-cols-12 items-center gap-10">
-            {/* Left (~34%): Vertical Timeline Stepper + Active Project Info */}
-            <div className="col-span-4 flex flex-col justify-between gap-8">
-              <div className="relative space-y-7 border-l border-white/40 pl-7">
+            {/* Left (~34%): Vertical Stepper + Active Project Info */}
+            <div className="col-span-4 flex flex-col justify-between gap-7">
+              <div className="relative space-y-6 border-l border-white/40 pl-7">
                 {PROJECTS.map((project, idx) => {
                   const isActive = idx === activeIndex;
                   const isPassed = idx <= activeIndex;
@@ -68,7 +99,7 @@ export function WorkShowcaseSection() {
                     <button
                       key={project.id}
                       type="button"
-                      onClick={() => setActiveIndex(idx)}
+                      onClick={() => scrollToProject(idx)}
                       className="group relative block w-full cursor-pointer text-left"
                     >
                       <span
@@ -99,9 +130,8 @@ export function WorkShowcaseSection() {
                 })}
               </div>
 
-              {/* Active Project Narrative, Stack & Visit CTA */}
               <div className="space-y-4 rounded-2xl border border-white/25 bg-black/20 p-6 backdrop-blur-md">
-                <p className="text-sm leading-[1.65] text-white/90">
+                <p className="text-sm leading-[1.65] text-white/95">
                   {activeProject.description}
                 </p>
 
@@ -143,10 +173,9 @@ export function WorkShowcaseSection() {
               </div>
             </div>
 
-            {/* Right (~66%): Smooth Bottom-to-Top Sliding Project Viewport */}
+            {/* Right (~66%): Continuous GSAP Vertical Scrubbed Preview Stack */}
             <div className="col-span-8">
               <div className="relative overflow-hidden rounded-3xl border border-white/25 bg-[#0c0c0c] shadow-[0_32px_90px_rgba(0,0,0,0.45)]">
-                {/* Browser Top Chrome + Reamora View Switcher */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#141414] px-5 py-3.5">
                   <div className="flex items-center gap-3">
                     <div className="flex items-center gap-1.5" aria-hidden="true">
@@ -185,14 +214,9 @@ export function WorkShowcaseSection() {
                   )}
                 </div>
 
-                {/* Vertical Bottom-to-Top Sliding Stack matching Elena Voss */}
+                {/* Continuous bottom-to-top scrolling viewport */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0a0a0a]">
-                  <div
-                    className="flex h-full w-full flex-col transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
-                    style={{
-                      transform: `translate3d(0, -${activeIndex * 100}%, 0)`,
-                    }}
-                  >
+                  <div ref={stackRef} className="h-full w-full will-change-transform">
                     {PROJECTS.map((proj, idx) => {
                       const img =
                         idx === 0 ? proj.images[reamoraSlide] : proj.images[0];
@@ -203,7 +227,7 @@ export function WorkShowcaseSection() {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`Open ${proj.title} website`}
-                          className="group relative h-full w-full shrink-0 overflow-hidden"
+                          className="group relative block h-full w-full overflow-hidden"
                         >
                           <Image
                             src={img.src}
@@ -224,7 +248,7 @@ export function WorkShowcaseSection() {
         </div>
       </div>
 
-      {/* Tablet & Mobile Full Sequential Showcase */}
+      {/* Tablet & Mobile Sequential Showcase */}
       <div className="mx-auto mt-12 space-y-10 px-6 lg:hidden">
         {PROJECTS.map((project, pIdx) => (
           <article
@@ -325,10 +349,10 @@ export function WorkShowcaseSection() {
         ))}
       </div>
 
-      {/* Smooth Elena Voss bottom fade back into #070707 */}
+      {/* Smooth tall Elena Voss fade back into #070707 matching 00:40–00:44 */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-[#070707]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent via-[#070707]/60 to-[#070707]"
       />
     </section>
   );

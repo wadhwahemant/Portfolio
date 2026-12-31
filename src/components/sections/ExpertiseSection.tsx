@@ -9,18 +9,18 @@ import { EXPERTISE_GROUPS } from "@/data/portfolio";
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Horizontal pinned scroll card track matching Elena Voss's
- * "Design That Speaks to Your Audience" section (`#161616` cards that
- * illuminate with `#F16B0D → #E61416` gradient on hover/focus).
- * Cards remain visible (`opacity: 1`) at all times.
+ * Horizontal pinned scroll card track matching Elena Voss 00:48–00:59:
+ * active card illumination (`#F16B0D → #E61416`) advances automatically
+ * with horizontal scroll progress as well as pointer hover/focus.
  */
 export function ExpertiseSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const [activeCardId, setActiveCardId] = useState<string>(
-    EXPERTISE_GROUPS[0].id
-  );
+  const [scrollActiveIdx, setScrollActiveIdx] = useState(0);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
+  const activeIdx = hoveredIdx !== null ? hoveredIdx : scrollActiveIdx;
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -42,10 +42,17 @@ export function ExpertiseSection() {
         scrollTrigger: {
           trigger: section,
           start: "top top",
-          end: () => `+=${Math.max(900, getScrollAmount())}`,
+          end: () => `+=${Math.max(1000, getScrollAmount())}`,
           pin: stickyRef.current,
-          scrub: 0.65,
+          scrub: 0.55,
           invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const idx = Math.min(
+              EXPERTISE_GROUPS.length - 1,
+              Math.floor(self.progress * EXPERTISE_GROUPS.length * 0.999)
+            );
+            setScrollActiveIdx(idx);
+          },
         },
       });
     }, sectionRef);
@@ -70,10 +77,10 @@ export function ExpertiseSection() {
     >
       <div
         ref={stickyRef}
-        className="services-sticky flex flex-col justify-center overflow-hidden py-24 md:py-28 lg:min-h-screen lg:py-16"
+        className="services-sticky flex flex-col justify-center overflow-hidden py-24 md:py-28 lg:h-screen lg:py-12"
       >
         <div className="mx-auto w-full max-w-[1440px] px-6 md:px-[4vw]">
-          <div className="mb-10 flex flex-col justify-between gap-6 lg:mb-12 lg:flex-row lg:items-end">
+          <div className="mb-10 flex flex-col justify-between gap-6 lg:mb-10 lg:flex-row lg:items-end">
             <div className="max-w-3xl">
               <p className="mb-3 font-mono text-xs tracking-[0.22em] text-[#F16B0D] uppercase">
                 03 / WHAT I WORK WITH
@@ -87,7 +94,6 @@ export function ExpertiseSection() {
               </p>
             </div>
 
-            {/* Mobile/Tablet horizontal scroll controls */}
             <div className="flex items-center gap-3 self-start lg:hidden">
               <button
                 type="button"
@@ -109,22 +115,23 @@ export function ExpertiseSection() {
           </div>
         </div>
 
-        {/* Horizontal Card Track (.services-row) */}
         <div
           ref={trackRef}
           className="services-row flex gap-5 overflow-x-auto px-6 pb-4 will-change-transform md:px-[4vw] lg:w-max lg:overflow-visible [&::-webkit-scrollbar]:hidden"
           style={{ scrollbarWidth: "none" }}
         >
-          {EXPERTISE_GROUPS.map((group) => {
-            const isActive = activeCardId === group.id;
+          {EXPERTISE_GROUPS.map((group, idx) => {
+            const isActive = activeIdx === idx;
 
             return (
               <article
                 key={group.id}
-                onMouseEnter={() => setActiveCardId(group.id)}
-                onFocus={() => setActiveCardId(group.id)}
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onMouseLeave={() => setHoveredIdx(null)}
+                onFocus={() => setHoveredIdx(idx)}
+                onBlur={() => setHoveredIdx(null)}
                 tabIndex={0}
-                className={`services-card group relative flex min-h-[360px] w-[82vw] shrink-0 flex-col justify-between rounded-2xl border p-7 transition-all duration-500 outline-none focus-visible:ring-2 focus-visible:ring-[#F16B0D] sm:w-[46vw] lg:h-[29vw] lg:min-h-[390px] lg:w-[27vw] lg:min-w-[340px] ${
+                className={`services-card group relative flex min-h-[340px] w-[82vw] shrink-0 flex-col justify-between rounded-2xl border p-7 transition-all duration-500 outline-none focus-visible:ring-2 focus-visible:ring-[#F16B0D] sm:w-[46vw] lg:h-[26vw] lg:min-h-[345px] lg:max-h-[410px] lg:w-[27vw] lg:min-w-[330px] ${
                   isActive
                     ? "elena-gradient border-transparent text-white shadow-[0_24px_60px_rgba(241,107,13,0.22)]"
                     : "border-white/20 bg-[#161616] text-white hover:border-white/35"
@@ -160,13 +167,13 @@ export function ExpertiseSection() {
                   </span>
                 </div>
 
-                <div className="mt-8 space-y-4">
+                <div className="mt-6 space-y-3.5">
                   <div>
-                    <h3 className="text-2xl font-normal tracking-[-0.02em] text-white sm:text-[1.9vw]">
+                    <h3 className="text-2xl font-normal tracking-[-0.02em] text-white sm:text-[1.85vw]">
                       {group.title}
                     </h3>
                     <p
-                      className={`mt-2 text-xs leading-[1.6] sm:text-sm ${
+                      className={`mt-1.5 text-xs leading-[1.55] sm:text-sm ${
                         isActive ? "text-white/90" : "text-white/65"
                       }`}
                     >
@@ -175,7 +182,7 @@ export function ExpertiseSection() {
                   </div>
 
                   <ul
-                    className={`space-y-1.5 border-t pt-4 text-sm sm:text-base ${
+                    className={`space-y-1.5 border-t pt-3.5 text-sm ${
                       isActive
                         ? "border-white/25 text-white"
                         : "border-white/15 text-white/85"

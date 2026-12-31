@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUp, ArrowUpRight, Check, Copy, Mail } from "lucide-react";
+import { ArrowUp, Check, Copy, Mail } from "lucide-react";
 import { SITE_IDENTITY } from "@/data/portfolio";
 import { useSmoothScroll } from "@/components/shared/SmoothScrollProvider";
 import { MagneticPillButton } from "@/components/shared/MagneticPillButton";
@@ -24,8 +24,7 @@ function LinkedinIcon() {
 }
 
 /**
- * Elena Voss–style glassmorphic floating Contact & Footer container
- * over the warm burnt-orange radial footer glow.
+ * Elena Voss–faithful glassmorphic Contact & Footer container (`01:34–01:54`).
  */
 export function Footer() {
   const { scrollTo } = useSmoothScroll();
@@ -52,10 +51,10 @@ export function Footer() {
         document.body.appendChild(textarea);
         textarea.focus();
         textarea.select();
-        success = document.execCommand("copy");
+        document.execCommand("copy");
         document.body.removeChild(textarea);
       } catch {
-        success = false;
+        // Ignore fallback failure
       }
     }
 
@@ -69,67 +68,66 @@ export function Footer() {
       className="elena-footer-glow relative overflow-hidden pt-20 pb-10 text-white md:pt-[10vw]"
     >
       <div className="mx-auto w-full px-6 md:px-[4vw]">
-        {/* Glassmorphic Rounded-4xl Footer Card matching Elena Voss */}
-        <div className="rounded-[32px] border border-white/30 bg-black/15 px-6 py-10 backdrop-blur-2xl sm:px-12 sm:py-12">
-          {/* Top Row */}
-          <div className="flex flex-col justify-between gap-10 border-b border-white/15 pb-12 lg:flex-row lg:items-start">
+        <div className="rounded-[32px] border border-white/30 bg-black/10 px-6 py-10 backdrop-blur-2xl sm:px-12 sm:py-12">
+          {/* Top Row matching 01:34 */}
+          <div className="flex flex-col justify-between gap-10 pb-16 lg:flex-row lg:items-start">
             <div>
               <p className="text-xl font-normal tracking-[-0.02em] uppercase sm:text-2xl">
                 <span className="text-white">{SITE_IDENTITY.firstName}</span>
                 <span className="text-white/45">{SITE_IDENTITY.lastName}</span>
               </p>
-              <p className="mt-2 text-sm text-white/65">
-                {SITE_IDENTITY.footerTagline}
-              </p>
             </div>
 
             <div className="flex max-w-2xl flex-col items-start gap-5 lg:items-end lg:text-right">
               <h2 className="text-[clamp(1.8rem,3.4vw,3.2rem)] font-normal leading-[1.15] tracking-[-0.025em] text-white">
-                HAVE AN IDEA? LET&apos;S MAKE IT REAL.
+                HAVE AN IDEA?
+                <br />
+                LET&apos;S MAKE IT REAL.
               </h2>
               <p className="max-w-lg text-sm leading-[1.6] text-white/75 sm:text-base">
                 I&apos;m always interested in connecting with creative people,
                 exploring opportunities and building something meaningful.
               </p>
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="pt-1">
                 <MagneticPillButton onClick={openModal} variant="light">
                   <span>Get in Touch</span>
                 </MagneticPillButton>
-
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/5 px-5 py-3.5 text-sm text-white transition-colors hover:border-white/60 hover:bg-white/10"
-                >
-                  {copied ? <Check size={14} /> : <Copy size={14} />}
-                  <span>{copied ? "Copied Email" : "Copy Email"}</span>
-                </button>
               </div>
             </div>
           </div>
 
           {/* Bottom Row inside Glass Card */}
-          <div className="mt-10 flex flex-col justify-between gap-8 sm:flex-row sm:items-end">
+          <div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-end">
             <div className="space-y-2">
-              <p className="font-mono text-xs tracking-[0.14em] text-white/60 uppercase">
+              <p className="font-mono text-xs tracking-[0.14em] text-white/65 uppercase">
                 REACH OUT
               </p>
-              <a
-                href={`mailto:${SITE_IDENTITY.email}`}
-                className="editorial-link block text-base text-white hover:text-white/90 sm:text-lg"
-              >
-                {SITE_IDENTITY.email}
-              </a>
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href={`mailto:${SITE_IDENTITY.email}`}
+                  className="editorial-link text-base text-white hover:text-white/90 sm:text-lg"
+                >
+                  {SITE_IDENTITY.email}
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  aria-label="Copy email address"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/25 px-2.5 py-1 font-mono text-[10px] text-white/80 transition-colors hover:border-white hover:text-white"
+                >
+                  {copied ? <Check size={11} /> : <Copy size={11} />}
+                  <span>{copied ? "Copied" : "Copy"}</span>
+                </button>
+              </div>
             </div>
 
-            {/* Circular White-Outlined Social Icons + Back to Top */}
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href={SITE_IDENTITY.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub profile"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-white transition-all duration-300 hover:border-white hover:bg-white hover:text-[#111111]"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/35 text-white transition-all duration-300 hover:border-white hover:bg-white hover:text-[#111111]"
               >
                 <GithubIcon />
               </a>
@@ -139,7 +137,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn profile"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-white transition-all duration-300 hover:border-white hover:bg-white hover:text-[#111111]"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/35 text-white transition-all duration-300 hover:border-white hover:bg-white hover:text-[#111111]"
               >
                 <LinkedinIcon />
               </a>
@@ -147,25 +145,15 @@ export function Footer() {
               <a
                 href={`mailto:${SITE_IDENTITY.email}`}
                 aria-label="Send email"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-white transition-all duration-300 hover:border-white hover:bg-white hover:text-[#111111]"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/35 text-white transition-all duration-300 hover:border-white hover:bg-white hover:text-[#111111]"
               >
                 <Mail size={17} />
-              </a>
-
-              <a
-                href={SITE_IDENTITY.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden items-center gap-1 rounded-full border border-white/25 px-4 py-2.5 text-xs text-white/85 transition-colors hover:border-white hover:text-white sm:inline-flex"
-              >
-                <span>GitHub</span>
-                <ArrowUpRight size={13} />
               </a>
 
               <button
                 type="button"
                 onClick={() => scrollTo(0)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/30 px-4 py-2.5 text-xs text-white transition-all duration-300 hover:border-white hover:bg-white hover:text-[#111111]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/35 px-4 py-2.5 text-xs text-white transition-all duration-300 hover:border-white hover:bg-white hover:text-[#111111]"
               >
                 <span>Back to top</span>
                 <ArrowUp size={13} />
@@ -174,8 +162,7 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Outside Copyright Strip matching Elena Voss */}
-        <div className="mt-6 flex flex-col justify-between gap-2 px-2 text-xs text-white/55 sm:flex-row sm:items-center">
+        <div className="mt-6 flex flex-col justify-between gap-2 px-2 text-xs text-white/60 sm:flex-row sm:items-center">
           <p>
             Copyright &copy; {SITE_IDENTITY.name} {SITE_IDENTITY.copyrightYear}
           </p>

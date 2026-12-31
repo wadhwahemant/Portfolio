@@ -62,11 +62,20 @@ body {
     );
 }
 
-/* Exact Elena Voss bottom-to-top hero mask reveal */
-@keyframes hero-bottom-up-reveal {
+/* Exact Elena Voss bottom-to-top reveal on initial load */
+@keyframes elena-mask-sweep {
+  0% {
+    clip-path: inset(100% 0% 0% 0%);
+  }
+  100% {
+    clip-path: inset(0% 0% 0% 0%);
+  }
+}
+
+@keyframes elena-rise-up {
   0% {
     opacity: 0;
-    transform: translate3d(0, 44px, 0);
+    transform: translate3d(0, 56px, 0);
   }
   100% {
     opacity: 1;
@@ -74,10 +83,10 @@ body {
   }
 }
 
-@keyframes portrait-rise {
+@keyframes elena-portrait-rise {
   0% {
     opacity: 0;
-    transform: translate3d(0, 56px, 0) scale(1.04);
+    transform: translate3d(0, 72px, 0) scale(1.05);
   }
   100% {
     opacity: 1;
@@ -85,20 +94,24 @@ body {
   }
 }
 
+.animate-hero-panel-in {
+  animation: elena-mask-sweep 0.95s var(--ease-editorial) both;
+}
+
 .animate-hero-rise {
-  animation: hero-bottom-up-reveal 0.95s var(--ease-editorial) 0.55s both;
+  animation: elena-rise-up 1s var(--ease-editorial) 0.15s both;
 }
 
 .animate-hero-rise-delay-1 {
-  animation: hero-bottom-up-reveal 0.95s var(--ease-editorial) 0.68s both;
+  animation: elena-rise-up 1s var(--ease-editorial) 0.28s both;
 }
 
 .animate-hero-rise-delay-2 {
-  animation: hero-bottom-up-reveal 0.95s var(--ease-editorial) 0.8s both;
+  animation: elena-rise-up 1s var(--ease-editorial) 0.4s both;
 }
 
 .animate-portrait-rise {
-  animation: portrait-rise 1.15s var(--ease-editorial) 0.5s both;
+  animation: elena-portrait-rise 1.15s var(--ease-editorial) 0.18s both;
 }
 
 /* Exact Elena Voss signature orange-to-red gradient */
@@ -110,14 +123,7 @@ body {
 .elena-footer-glow {
   background-color: #070707;
   background-image:
-    radial-gradient(68% 54% at 50% 108%, rgba(241, 107, 13, 0.65) 0%, rgba(230, 20, 22, 0.36) 36%, rgba(42, 17, 8, 0.28) 62%, transparent 82%);
-}
-
-/* Subtle architectural grain */
-.editorial-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 200px 200px;
+    radial-gradient(68% 54% at 50% 108%, rgba(241, 107, 13, 0.7) 0%, rgba(230, 20, 22, 0.4) 36%, rgba(42, 17, 8, 0.3) 62%, transparent 82%);
 }
 
 /* Elena Voss Pill CTA expanding dot flood */
@@ -192,7 +198,6 @@ body {
   animation: marquee-scroll-y 18s linear infinite;
 }
 
-/* Fallback 3D CSS cube stage */
 .css-cube-stage {
   perspective: 900px;
 }
@@ -200,6 +205,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .marquee-1,
   .marquee-2,
+  .animate-hero-panel-in,
   .animate-hero-rise,
   .animate-hero-rise-delay-1,
   .animate-hero-rise-delay-2,

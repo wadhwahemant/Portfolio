@@ -6,8 +6,8 @@ import { useIntroSequence } from "./IntroSequenceContext";
 
 /**
  * Editorial Hemant Wadhwa loading curtain (`HEMANTWADHWA` + `2027`).
- * Signals `triggerHeroReveal()` right as the upward curtain wipe begins so the
- * hero portrait and typography animate in clean sequence in full view.
+ * Fires `triggerHeroReveal()` via `onExitComplete` ONLY after the curtain has
+ * completely wiped upward out of view, ensuring the portrait rise is 100% visible.
  */
 export function PagePreloader() {
   const prefersReducedMotion = useReducedMotion();
@@ -22,30 +22,24 @@ export function PagePreloader() {
 
     const hideTimer = window.setTimeout(() => {
       setVisible(false);
-    }, 760);
-
-    // Trigger hero portrait bottom-to-top entrance smoothly as curtain begins lifting
-    const revealTimer = window.setTimeout(() => {
-      triggerHeroReveal();
-    }, 940);
+    }, 850);
 
     return () => {
       window.clearTimeout(hideTimer);
-      window.clearTimeout(revealTimer);
     };
   }, [prefersReducedMotion, triggerHeroReveal]);
 
   if (prefersReducedMotion) return null;
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={triggerHeroReveal}>
       {visible && (
         <motion.div
           aria-hidden="true"
           initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
           exit={{
             clipPath: "inset(0% 0% 100% 0%)",
-            transition: { duration: 0.72, ease: [0.16, 1, 0.3, 1] },
+            transition: { duration: 0.78, ease: [0.16, 1, 0.3, 1] },
           }}
           className="fixed inset-0 z-[100] flex flex-col justify-between bg-[#070707] px-6 py-8 text-white md:px-[4vw] md:py-12"
         >
@@ -73,7 +67,7 @@ export function PagePreloader() {
               initial={{ scaleX: 0 }}
               animate={{
                 scaleX: 1,
-                transition: { duration: 0.68, ease: [0.16, 1, 0.3, 1] },
+                transition: { duration: 0.74, ease: [0.16, 1, 0.3, 1] },
               }}
               style={{ transformOrigin: "left" }}
               className="elena-gradient h-full w-full"

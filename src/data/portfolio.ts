@@ -83,7 +83,7 @@ export const ABOUT_CONTENT = {
     "Beyond the codebase, public speaking, clear communication, leadership, and collaborative problem-solving shape how I work with teams to turn complex technical goals into shipped products.",
   ],
   portrait: {
-    src: "/images/hemant-portrait-cutout.png",
+    src: "/images/hemant-portrait-full.png",
     alt: "Monochrome portrait of Hemant Wadhwa",
     caption: "HEMANT WADHWA — SOFTWARE ENGINEER & AI WEB DEVELOPER",
     location: "DELHI-NCR, INDIA",

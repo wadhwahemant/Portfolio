@@ -187,7 +187,7 @@ export function HeroSection() {
           ref={panelRef}
           className="elena-hero-bg relative z-10 flex h-full w-full flex-col justify-end overflow-hidden px-6 pt-24 pb-8 shadow-[0_40px_120px_rgba(0,0,0,0.85)] will-change-transform md:px-[4vw] md:pt-28 md:pb-[3.5vw]"
         >
-          {/* STEP 1 AFTER LOADING: Centered Transparent Portrait smoothly glides bottom-to-top */}
+          {/* STEP 1 AFTER CURTAIN EXITS: Full-shoulder portrait pauses briefly then smoothly glides bottom-to-top */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center overflow-hidden"
@@ -196,26 +196,30 @@ export function HeroSection() {
               initial={
                 prefersReducedMotion
                   ? { opacity: 1, y: 0, scale: 1 }
-                  : { opacity: 0, y: 120, scale: 1.04 }
+                  : { opacity: 0, y: 170, scale: 1.05 }
               }
               animate={
                 shouldShow
                   ? { opacity: 1, y: 0, scale: 1 }
-                  : { opacity: 0, y: 120, scale: 1.04 }
+                  : { opacity: 0, y: 170, scale: 1.05 }
               }
-              transition={{ duration: 1.1, ease: EASE_EDITORIAL }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 1.55,
+                delay: prefersReducedMotion ? 0 : 0.28,
+                ease: EASE_EDITORIAL,
+              }}
               className="will-change-transform"
             >
               <div
                 ref={portraitParallaxRef}
-                className="relative h-[54vh] w-[96vw] max-w-[880px] opacity-70 will-change-transform sm:h-[70vh] sm:opacity-85 lg:h-[94vh] lg:opacity-100"
+                className="relative h-[54vh] w-[96vw] max-w-[860px] opacity-70 will-change-transform sm:h-[70vh] sm:opacity-85 lg:h-[92vh] lg:opacity-100"
               >
                 <Image
-                  src="/images/hemant-portrait-cutout.png"
+                  src="/images/hemant-portrait-full.png"
                   alt="Portrait of Hemant Wadhwa"
                   fill
                   priority
-                  sizes="(max-width: 768px) 96vw, 880px"
+                  sizes="(max-width: 768px) 96vw, 860px"
                   className="object-contain object-bottom drop-shadow-[0_18px_55px_rgba(0,0,0,0.45)]"
                 />
               </div>
@@ -227,12 +231,12 @@ export function HeroSection() {
             className="pointer-events-none absolute inset-x-0 bottom-0 z-15 h-44 bg-gradient-to-t from-[#180d08]/80 via-[#180d08]/30 to-transparent"
           />
 
-          {/* STEP 2 AFTER PORTRAIT: Text lines smoothly appear bottom-to-top in sequence */}
+          {/* STEP 2 AFTER PORTRAIT RISES: Text lines smoothly appear bottom-to-top */}
           <div className="relative z-20 flex h-full flex-col justify-end gap-8 lg:flex-row lg:items-end lg:justify-between">
             {/* Left: Sequential Masked Bottom-to-Top Text + Cursor Parallax */}
             <div
               ref={leftTextParallaxRef}
-              className="w-full max-w-2xl will-change-transform lg:w-[46%]"
+              className="w-full max-w-2xl will-change-transform lg:w-[44%]"
             >
               <h1 className="text-[clamp(2.65rem,6.5vw,6.3rem)] font-normal leading-[1.03] tracking-[-0.025em] text-white">
                 {["I Build Digital", "Experiences", "That Matter."].map(
@@ -243,16 +247,16 @@ export function HeroSection() {
                         initial={
                           prefersReducedMotion
                             ? { y: "0%", opacity: 1 }
-                            : { y: "105%", opacity: 0 }
+                            : { y: "110%", opacity: 0 }
                         }
                         animate={
                           shouldShow
                             ? { y: "0%", opacity: 1 }
-                            : { y: "105%", opacity: 0 }
+                            : { y: "110%", opacity: 0 }
                         }
                         transition={{
-                          duration: 0.9,
-                          delay: prefersReducedMotion ? 0 : 0.42 + lineIdx * 0.1,
+                          duration: prefersReducedMotion ? 0 : 1.05,
+                          delay: prefersReducedMotion ? 0 : 1.05 + lineIdx * 0.14,
                           ease: EASE_EDITORIAL,
                         }}
                       >
@@ -268,14 +272,14 @@ export function HeroSection() {
                   initial={
                     prefersReducedMotion
                       ? { y: 0, opacity: 1 }
-                      : { y: 36, opacity: 0 }
+                      : { y: 40, opacity: 0 }
                   }
                   animate={
-                    shouldShow ? { y: 0, opacity: 1 } : { y: 36, opacity: 0 }
+                    shouldShow ? { y: 0, opacity: 1 } : { y: 40, opacity: 0 }
                   }
                   transition={{
-                    duration: 0.85,
-                    delay: prefersReducedMotion ? 0 : 0.74,
+                    duration: prefersReducedMotion ? 0 : 0.95,
+                    delay: prefersReducedMotion ? 0 : 1.5,
                     ease: EASE_EDITORIAL,
                   }}
                   className="mt-5 max-w-md text-sm leading-[1.55] font-normal text-white/90 sm:text-base lg:text-[1.15vw]"
@@ -288,14 +292,14 @@ export function HeroSection() {
                 initial={
                   prefersReducedMotion
                     ? { y: 0, opacity: 1 }
-                    : { y: 32, opacity: 0 }
+                    : { y: 36, opacity: 0 }
                 }
                 animate={
-                  shouldShow ? { y: 0, opacity: 1 } : { y: 32, opacity: 0 }
+                  shouldShow ? { y: 0, opacity: 1 } : { y: 36, opacity: 0 }
                 }
                 transition={{
-                  duration: 0.85,
-                  delay: prefersReducedMotion ? 0 : 0.86,
+                  duration: prefersReducedMotion ? 0 : 0.95,
+                  delay: prefersReducedMotion ? 0 : 1.65,
                   ease: EASE_EDITORIAL,
                 }}
                 className="mt-6 flex flex-wrap items-center gap-3.5"
@@ -321,17 +325,17 @@ export function HeroSection() {
               initial={
                 prefersReducedMotion
                   ? { y: 0, opacity: 1 }
-                  : { y: 40, opacity: 0 }
+                  : { y: 44, opacity: 0 }
               }
               animate={
-                shouldShow ? { y: 0, opacity: 1 } : { y: 40, opacity: 0 }
+                shouldShow ? { y: 0, opacity: 1 } : { y: 44, opacity: 0 }
               }
               transition={{
-                duration: 0.9,
-                delay: prefersReducedMotion ? 0 : 0.65,
+                duration: prefersReducedMotion ? 0 : 1.0,
+                delay: prefersReducedMotion ? 0 : 1.38,
                 ease: EASE_EDITORIAL,
               }}
-              className="flex w-full flex-col items-start justify-between gap-4 will-change-transform lg:h-[76%] lg:w-[29%] lg:items-end lg:text-right"
+              className="flex w-full flex-col items-start justify-between gap-4 will-change-transform lg:h-[76%] lg:w-[27%] lg:items-end lg:text-right"
             >
               <div className="hidden space-y-1.5 whitespace-pre-line text-white/95 lg:block">
                 <p className="text-sm leading-[1.25] font-normal lg:text-[1.15vw]">

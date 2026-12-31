@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Hemant Wadhwa", url: "https://github.com/wadhwahemant" }],
   openGraph: {
-    title: "Hemant Wadhwa — I Build Digital Experiences That Matter.",
+    title: "Hemant Wadhwa — Engineering Intelligent Software.",
     description:
       "Software Engineer & AI Web Developer turning ambitious ideas into intelligent software through clean code and consistency.",
     type: "website",

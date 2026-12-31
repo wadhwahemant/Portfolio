@@ -52,7 +52,7 @@ export const SITE_IDENTITY = {
   ],
   footerTagline: "Software Engineer · AI Web Developer",
   availability: "OPEN TO INTERNSHIPS & COLLABORATIONS",
-  heroHeadline: "I BUILD DIGITAL EXPERIENCES THAT MATTER.",
+  heroHeadline: "ENGINEERING INTELLIGENT SOFTWARE.",
   heroSupport:
     "Turning ambitious ideas into intelligent, scalable software through clean code and consistency.",
   heroIntro:

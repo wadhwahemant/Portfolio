@@ -239,7 +239,7 @@ export function HeroSection() {
               className="w-full max-w-2xl will-change-transform lg:w-[44%]"
             >
               <h1 className="text-[clamp(2.65rem,6.5vw,6.3rem)] font-normal leading-[1.03] tracking-[-0.025em] text-white">
-                {["I Build Digital", "Experiences", "That Matter."].map(
+                {["Engineering", "Intelligent", "Software."].map(
                   (line, lineIdx) => (
                     <span key={line} className="block overflow-hidden">
                       <motion.span
